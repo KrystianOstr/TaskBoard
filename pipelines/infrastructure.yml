@@ -86,54 +86,60 @@ stages:
 
   - stage: Apply
     jobs:
-      - job: TerraformApply
-        steps:
-          - checkout: self
-            displayName: Repo checkout
+      - deployment: TerraformApply
+        environment: taskboard-shared
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - download: none
 
-          - task: DownloadPipelineArtifact@2
-            inputs:
-              artifactName: terraform-plan
-              targetPath: "$(Pipeline.Workspace)/terraform-plan"
+                - checkout: self
+                  displayName: Repo checkout
 
-          - script: |
-              set -euo pipefail
+                - task: DownloadPipelineArtifact@2
+                  inputs:
+                    artifactName: terraform-plan
+                    targetPath: "$(Pipeline.Workspace)/terraform-plan"
 
-              BASE_URL="https://releases.hashicorp.com/terraform/${TF_VERSION}"
-              ARCHIVE="terraform_${TF_VERSION}_linux_amd64.zip"
-              CHECKSUMS="terraform_${TF_VERSION}_SHA256SUMS"
+                - script: |
+                    set -euo pipefail
 
-              curl -fsSLO "${BASE_URL}/${ARCHIVE}"
-              curl -fsSLO "${BASE_URL}/${CHECKSUMS}"
+                    BASE_URL="https://releases.hashicorp.com/terraform/${TF_VERSION}"
+                    ARCHIVE="terraform_${TF_VERSION}_linux_amd64.zip"
+                    CHECKSUMS="terraform_${TF_VERSION}_SHA256SUMS"
 
-              grep -F "${ARCHIVE}" "${CHECKSUMS}" | sha256sum -c -
+                    curl -fsSLO "${BASE_URL}/${ARCHIVE}"
+                    curl -fsSLO "${BASE_URL}/${CHECKSUMS}"
 
-              unzip -o "${ARCHIVE}"
-              sudo install -m 0755 terraform /usr/local/bin/terraform
+                    grep -F "${ARCHIVE}" "${CHECKSUMS}" | sha256sum -c -
 
-              /usr/local/bin/terraform version
-            workingDirectory: "$(Agent.TempDirectory)"
-            displayName: Terraform Install
+                    unzip -o "${ARCHIVE}"
+                    sudo install -m 0755 terraform /usr/local/bin/terraform
 
-          - task: AzureCLI@2
-            inputs:
-              azureSubscription: "sc-taskboard-infra"
-              workingDirectory: "$(Build.SourcesDirectory)/infra/shared"
-              addSpnToEnvironment: true
-              scriptType: bash
-              scriptLocation: inlineScript
-              inlineScript: |
-                set -euo pipefail
+                    /usr/local/bin/terraform version
+                  workingDirectory: "$(Agent.TempDirectory)"
+                  displayName: Terraform Install
 
-                export ARM_CLIENT_ID="$servicePrincipalId"
-                export ARM_TENANT_ID="$tenantId"
-                export ARM_OIDC_TOKEN="$idToken"
-                export ARM_USE_OIDC=true
-                export ARM_SUBSCRIPTION_ID="$(az account show --query id -o tsv)"
+                - task: AzureCLI@2
+                  inputs:
+                    azureSubscription: "sc-taskboard-infra"
+                    workingDirectory: "$(Build.SourcesDirectory)/infra/shared"
+                    addSpnToEnvironment: true
+                    scriptType: bash
+                    scriptLocation: inlineScript
+                    inlineScript: |
+                      set -euo pipefail
 
-                terraform init -input=false
-                terraform apply -input=false -no-color "$(Pipeline.Workspace)/terraform-plan/tfplan"
-            displayName: Terraform Apply
+                      export ARM_CLIENT_ID="$servicePrincipalId"
+                      export ARM_TENANT_ID="$tenantId"
+                      export ARM_OIDC_TOKEN="$idToken"
+                      export ARM_USE_OIDC=true
+                      export ARM_SUBSCRIPTION_ID="$(az account show --query id -o tsv)"
+
+                      terraform init -input=false
+                      terraform apply -input=false -no-color "$(Pipeline.Workspace)/terraform-plan/tfplan"
+                  displayName: Terraform Apply
 
   - stage: Destroy
     trigger: manual
