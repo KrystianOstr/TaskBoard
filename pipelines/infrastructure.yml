@@ -137,7 +137,6 @@ stages:
 
   - stage: Destroy
     trigger: manual
-    dependsOn: Apply
     jobs:
       - job: TerraformDestroy
         steps:
