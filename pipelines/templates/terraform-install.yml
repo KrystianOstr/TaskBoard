@@ -1,0 +1,19 @@
+steps:
+  - script: |
+      set -euo pipefail
+
+      BASE_URL="https://releases.hashicorp.com/terraform/${TF_VERSION}"
+      ARCHIVE="terraform_${TF_VERSION}_linux_amd64.zip"
+      CHECKSUMS="terraform_${TF_VERSION}_SHA256SUMS"
+
+      curl -fsSLO "${BASE_URL}/${ARCHIVE}"
+      curl -fsSLO "${BASE_URL}/${CHECKSUMS}"
+
+      grep -F "${ARCHIVE}" "${CHECKSUMS}" | sha256sum -c -
+
+      unzip -o "${ARCHIVE}"
+      sudo install -m 0755 terraform /usr/local/bin/terraform
+
+      /usr/local/bin/terraform version
+    workingDirectory: "$(Agent.TempDirectory)"
+    displayName: Terraform Install
