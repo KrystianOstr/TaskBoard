@@ -88,18 +88,14 @@ stages:
     jobs:
       - job: TerraformApply
         steps:
-<<<<<<< HEAD
           - checkout: self
             displayName: Repo checkout
 
-=======
->>>>>>> origin/main
           - task: DownloadPipelineArtifact@2
             inputs:
               artifactName: terraform-plan
               targetPath: "$(Pipeline.Workspace)/terraform-plan"
 
-<<<<<<< HEAD
           - script: |
               set -euo pipefail
 
@@ -138,7 +134,3 @@ stages:
                 terraform init -input=false
                 terraform apply -input=false -no-color "$(Pipeline.Workspace)/terraform-plan/tfplan"
             displayName: Terraform Apply
-=======
-          - script: ls -la "$(Pipeline.Workspace)/terraform-plan"
-            displayName: Verify downloaded plan
->>>>>>> origin/main
