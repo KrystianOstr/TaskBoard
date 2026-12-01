@@ -88,10 +88,57 @@ stages:
     jobs:
       - job: TerraformApply
         steps:
+<<<<<<< HEAD
+          - checkout: self
+            displayName: Repo checkout
+
+=======
+>>>>>>> origin/main
           - task: DownloadPipelineArtifact@2
             inputs:
               artifactName: terraform-plan
               targetPath: "$(Pipeline.Workspace)/terraform-plan"
 
+<<<<<<< HEAD
+          - script: |
+              set -euo pipefail
+
+              BASE_URL="https://releases.hashicorp.com/terraform/${TF_VERSION}"
+              ARCHIVE="terraform_${TF_VERSION}_linux_amd64.zip"
+              CHECKSUMS="terraform_${TF_VERSION}_SHA256SUMS"
+
+              curl -fsSLO "${BASE_URL}/${ARCHIVE}"
+              curl -fsSLO "${BASE_URL}/${CHECKSUMS}"
+
+              grep -F "${ARCHIVE}" "${CHECKSUMS}" | sha256sum -c -
+
+              unzip -o "${ARCHIVE}"
+              sudo install -m 0755 terraform /usr/local/bin/terraform
+
+              /usr/local/bin/terraform version
+            workingDirectory: "$(Agent.TempDirectory)"
+            displayName: Terraform Install
+
+          - task: AzureCLI@2
+            inputs:
+              azureSubscription: "sc-taskboard-infra"
+              workingDirectory: "$(Build.SourcesDirectory)/infra/shared"
+              addSpnToEnvironment: true
+              scriptType: bash
+              scriptLocation: inlineScript
+              inlineScript: |
+                set -euo pipefail
+
+                export ARM_CLIENT_ID="$servicePrincipalId"
+                export ARM_TENANT_ID="$tenantId"
+                export ARM_OIDC_TOKEN="$idToken"
+                export ARM_USE_OIDC=true
+                export ARM_SUBSCRIPTION_ID="$(az account show --query id -o tsv)"
+
+                terraform init -input=false
+                terraform apply -input=false -no-color "$(Pipeline.Workspace)/terraform-plan/tfplan"
+            displayName: Terraform Apply
+=======
           - script: ls -la "$(Pipeline.Workspace)/terraform-plan"
             displayName: Verify downloaded plan
+>>>>>>> origin/main
