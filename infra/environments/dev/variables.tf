@@ -10,7 +10,7 @@ variable "identity_name" {
 
 variable "tags" {
   type        = map(string)
-  description = "A map of key-value pairs used to tag the managed identity for organization and management."
+  description = "A map of key-value pairs used to tag Azure resources for organization and management."
 }
 
 variable "acr_name" {
@@ -21,4 +21,23 @@ variable "acr_name" {
 variable "acr_resource_group_name" {
   type        = string
   description = "The name of the resource group containing the existing Azure Container Registry."
+}
+
+variable "log_analytics_workspace_name" {
+  type        = string
+  description = "The name of the Log Analytics Workspace used to collect and analyze application and infrastructure logs."
+}
+
+variable "log_analytics_workspace_sku" {
+  type        = string
+  description = "The SKU of the Log Analytics Workspace, which determines its pricing tier."
+}
+
+variable "container_app_environment_name" {
+  type        = string
+  description = "The name of the Azure Container Apps Environment where container applications will be deployed."
+}
+
+variable "monitor_diagnostic_setting_name" {
+
 }
