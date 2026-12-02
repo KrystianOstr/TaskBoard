@@ -5,8 +5,18 @@ pr: none
 pool:
   vmImage: ubuntu-24.04
 
+parameters:
+  - name: target
+    displayName: Target environment
+    type: string
+    default: shared
+    values:
+      - shared
+      - dev
+
 variables:
   TF_VERSION: "1.17.2"
+  TF_ROOT: "infra/environments/${{ parameters.target }}"
 
 stages:
   - stage: Validation
@@ -42,7 +52,7 @@ stages:
           - task: AzureCLI@2
             inputs:
               azureSubscription: "sc-taskboard-infra"
-              workingDirectory: "$(Build.SourcesDirectory)/infra/shared"
+              workingDirectory: "$(Build.SourcesDirectory)/$(TF_ROOT)"
               addSpnToEnvironment: true
               scriptType: bash
               scriptLocation: inlineScript
@@ -65,12 +75,12 @@ stages:
             inputs:
               artifact: terraform-plan
               publishLocation: pipeline
-              targetPath: $(Build.SourcesDirectory)/infra/shared/tfplan
+              targetPath: $(Build.SourcesDirectory)/$(TF_ROOT)/tfplan
 
   - stage: Apply
     jobs:
       - deployment: TerraformApply
-        environment: taskboard-shared
+        environment: taskboard-${{ parameters.target }}
         strategy:
           runOnce:
             deploy:
@@ -90,7 +100,7 @@ stages:
                 - task: AzureCLI@2
                   inputs:
                     azureSubscription: "sc-taskboard-infra"
-                    workingDirectory: "$(Build.SourcesDirectory)/infra/shared"
+                    workingDirectory: "$(Build.SourcesDirectory)/$(TF_ROOT)"
                     addSpnToEnvironment: true
                     scriptType: bash
                     scriptLocation: inlineScript
@@ -117,7 +127,7 @@ stages:
           - task: AzureCLI@2
             inputs:
               azureSubscription: "sc-taskboard-infra"
-              workingDirectory: "$(Build.SourcesDirectory)/infra/shared"
+              workingDirectory: "$(Build.SourcesDirectory)/$(TF_ROOT)"
               addSpnToEnvironment: true
               scriptType: bash
               scriptLocation: inlineScript
