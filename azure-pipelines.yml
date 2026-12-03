@@ -7,6 +7,18 @@ pr:
 pool:
   vmImage: ubuntu-24.04
 
+parameters:
+  - name: publishImage
+    displayName: Publish image to ACR
+    type: boolean
+    default: false
+
+variables:
+  ACR_NAME: "containerregistrytaskboard2863"
+  LOGIN_SERVER: "containerregistrytaskboard2863.azurecr.io"
+  IMAGE_REPOSITORY: "taskboard"
+  IMAGE_TAG: "$(Build.BuildId)"
+
 stages:
   - stage: CI
     jobs:
@@ -66,3 +78,25 @@ stages:
           - script: docker rm -f taskboard
             displayName: Remove temporary container
             condition: always()
+
+          - ${{ if and(eq(parameters.publishImage, true), eq(variables['Build.SourceBranch'], 'refs/heads/main')) }}:
+              - task: AzureCLI@2
+                inputs:
+                  azureSubscription: "sc-taskboard-deploy"
+                  scriptType: bash
+                  scriptLocation: inlineScript
+                  inlineScript: |
+                    set -euo pipefail
+
+                    az acr login --name "$ACR_NAME"
+
+                    SOURCE_IMAGE="${IMAGE_REPOSITORY}:${IMAGE_TAG}"
+                    TARGET_IMAGE="${LOGIN_SERVER}/${SOURCE_IMAGE}"
+
+                    docker tag "$SOURCE_IMAGE" "$TARGET_IMAGE"
+                    docker push "$TARGET_IMAGE"
+                    docker logout "$LOGIN_SERVER"
+
+                    echo "Published image: $TARGET_IMAGE"
+
+                displayName: Publish image to ACR
