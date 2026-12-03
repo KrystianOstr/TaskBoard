@@ -1,6 +1,6 @@
 variable "resource_group_name" {
   type        = string
-  description = "The name of the resource group where the user-assigned managed identity will be deployed."
+  description = "The name of the resource group where Azure resources will be deployed."
 }
 
 variable "identity_name" {
@@ -39,5 +39,21 @@ variable "container_app_environment_name" {
 }
 
 variable "monitor_diagnostic_setting_name" {
+  type        = string
+  description = "The name of the Azure Monitor Diagnostic Setting used to collect and route resource logs and metrics."
+}
 
+variable "container_app_name" {
+  type        = string
+  description = "The name of the Azure Container App to be deployed."
+}
+
+variable "container_name" {
+  type        = string
+  description = "The name of the container running within the Azure Container App."
+}
+
+variable "container_image" {
+  type        = string
+  description = "The container image to be deployed, including the registry hostname, repository name, and image tag or digest."
 }
